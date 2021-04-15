@@ -2,5 +2,5 @@ Welcome to the DesignAndBuild wiki!
 
 ## Data and database operation instructions
 
-- Client (User, Coach, Administrator): (link)
+- Client (User, Coach, Administrator): [https://github.com/kongyijia/DesignAndBuild/wiki/Client-data-(User,-Coach,-Administrator)](https://github.com/kongyijia/DesignAndBuild/wiki/Client-data-(User,-Coach,-Administrator))
 - Video: (link)
