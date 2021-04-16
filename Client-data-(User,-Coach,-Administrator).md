@@ -19,6 +19,10 @@
 
 - add "cancel" method in `ClientMapping`
 
+#### 4/16
+
+- add simple version (fuzzy search supported) of "find" method in `ClientMapping`
+
 
 ## UML
 
@@ -144,6 +148,13 @@ ArrayList<Client> clients = ClientMapping.find(conditions);
 ArrayList<User> users = ClientMapping.findUser(conditions);
 ArrayList<Coach> coachs = ClientMapping.findCoach(conditions);
 ArrayList<Administrator> administrators = ClientMapping.findAdministrator(conditions);
+```
+
+```java
+/* 3. simple version (fuzzy search supported) of "find" method */
+// assume the nicknames of all data in database are {"sdf", "12sdf", "sdfg2", "sd"}
+ArrayList<Client> clients = ClientMapping.find("nickname", "sdf");
+// the nicknames of the data in variable "clients" are {"sdf", "12sdf", "sdfg2"}
 ```
 
 
