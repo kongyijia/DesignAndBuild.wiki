@@ -23,30 +23,45 @@
 
 - add simple version (fuzzy search supported) of "find" method in `ClientMapping`
 
+#### 4/18
+
+- add inner class `RecordHistory` in `Client`.
+- add `modifyRecordHistory` method in `ClientMapping` to <u>add or modify</u> `recordHistory` in `Client`.
+- algorithm improved. `modify` will not change the storage order of the data.
+
 
 ## UML
 
 ![ClientActor](https://gitee.com/anyone878/img/raw/master/ClientActor.png)
 
-![ClientUML](https://gitee.com/anyone878/img/raw/master/ClientUML.png)
+![ClientUML2](https://gitee.com/anyone878/img/raw/master/ClientUML2.png)
 
 
 ## Fields Annotation
 
 #### In `Client`:
 
-| Fields        | Type                | Annotation                                                   |
-| ------------- | ------------------- | ------------------------------------------------------------ |
-| id            | int                 | unique                                                       |
-| nickname      | String              | unique                                                       |
-| password      | String              |                                                              |
-| sex           | int                 | 0 for female; 1 for male                                     |
-| phone         | String              |                                                              |
-| email         | String              |                                                              |
-| role          | int                 | 0 for admin; 1 for coach; 2 for user                         |
-| cancel        | boolean             | indicates whether the account has been cancelled; default: false |
-| recordHistory | ArrayList\<Integer> | User's video playback record                                 |
-| avatarSrc     | String              | Storage path of user avatar                                  |
+| Fields        | Type                      | Annotation                                                   |
+| ------------- | ------------------------- | ------------------------------------------------------------ |
+| id            | int                       | unique                                                       |
+| nickname      | String                    | unique                                                       |
+| password      | String                    |                                                              |
+| sex           | int                       | 0 for female; 1 for male                                     |
+| phone         | String                    |                                                              |
+| email         | String                    |                                                              |
+| role          | int                       | 0 for admin; 1 for coach; 2 for user                         |
+| cancel        | boolean                   | indicates whether the account has been cancelled; default: false |
+| recordHistory | ArrayList\<RecordHistory> | User's video playback record                                 |
+| avatarSrc     | String                    | Storage path of user avatar                                  |
+
+#### In inner class `RecordHistory`
+
+| Fields                | Type | Annotation                    |
+| --------------------- | ---- | ----------------------------- |
+| videoId               | int  | video id, unique in ArrayList |
+| learningTime          | int  |                               |
+| progress              | int  |                               |
+| latestPlayingDateTime | Date |                               |
 
 #### In `User` (extend Client)
 
@@ -99,6 +114,8 @@ if (returnValue == ClientMapping.SUCCESS) {
 
 #### `modify` method
 
+This method will not change the storage order of the data.
+
 ```java
 User user = ClientMapping.findUser(conditions).get(0);
 user.setEmail("123456@gmail.com");
@@ -117,6 +134,8 @@ if (returnValue == ClientMapping.SUCCESS) {
 
 #### `modifyAvatar` method
 
+This method will not change the storage order of the data.
+
 ```java
 /* this method can modify a specific (user, coach or administrator)'s avatar photo */
 String originalImagePath = "c:\\Users\\12345\\test.img";
@@ -126,6 +145,27 @@ if (returnValue == ClientMapping.SUCCESS) {
     // if success
 } else if (returnValue == ClientMapping.NOT_IMAGE) {
     // if the file is not an image
+}
+```
+
+#### `modifyRecordHistory` method
+
+This method will put the latest record of history into the end of the `ArrayList`.
+
+```java
+/* this method will add or modify someone's playback history record */
+/* if the record you want to modify is not in the array, then it will add it automatically */
+/* if exist, then modify it and put this record into the end of the array */
+Client.RecordHistory recordHistory = new Client.RecordHistory();
+recordHistory.setVideoId(2);
+recordHistory.setLatestPlayingDateTime(Date.from(Instant.now()));
+recordHistory.setLearningTime(5);
+recordHistory.setProgress(5);
+int returnValue = ClientMapping.modifyRecordHistory(123333, recordHistory);
+if (returnValue == ClientMapping.SUCCESS) {
+    // if success
+} else if (returnValue == ClientMapping.CLIENT_NOT_FOUND) {
+    // if client not found
 }
 ```
 
@@ -163,30 +203,6 @@ ArrayList<Client> clients = ClientMapping.find("nickname", "sdf");
 
 ```json
 [{
-	"avatarSrc":"data/image/default.jpeg",
-	"cancel":false,
-	"email":"876543@qq.com",
-	"id":8811,
-	"nickName":"sheng",
-	"password":"12345678",
-	"phone":"09876321",
-	"recordHistory":[],
-	"role":0,
-	"sex":0
-},{
-	"avatarSrc":"data/image/default.jpeg",
-	"cancel":false,
-	"description":"szsb！！！！\n\nsad\n\n\nasdasd\n\n\nasd\n",
-	"email":"9678902@qq.com",
-	"id":534526,
-	"level":0,
-	"nickName":"coach1",
-	"password":"123456",
-	"phone":"12345678910",
-	"recordHistory":[],
-	"role":1,
-	"sex":1
-},{
 	"account":123.45,
 	"avatarSrc":"data/image/ddbdbb16-33d3-455e-89db-40be857ea07c.jpg",
 	"cancel":false,
@@ -198,18 +214,60 @@ ArrayList<Client> clients = ClientMapping.find("nickname", "sdf");
 			"id":234
 		}
 	],
-	"description":"12345ghjkdsalfegadafds\n1111",
-	"email":"98765@qq.com",
-	"id":987678,
-	"learningTime":30,
+	"description":"12345ghjkdsalfegadafds\nadsfweoba",
+	"email":"93327537@qq.com",
+	"id":123333,
+	"learningTime":100,
 	"level":1,
-	"nickName":"sdf",
+	"nickName":"sdf1",
 	"password":"123456",
-	"phone":"12345678221",
+	"phone":"1234567890",
+	"recordHistory":[
+		{
+			"latestPlayingDateTime":"2021-04-18 16:42:24",
+			"learningTime":5,
+			"progress":5,
+			"videoId":1
+		},
+		{
+			"latestPlayingDateTime":"2021-04-18 16:47:27",
+			"learningTime":5,
+			"progress":5,
+			"videoId":2
+		}
+	],
+	"role":2,
+	"sex":1,
+	"vip":1
+},{
+	"avatarSrc":"data/image/b00ce233-f396-4521-86ac-eef535522e44.jpg",
+	"cancel":false,
+	"description":"szsb",
+	"email":"fake",
+	"id":83838383,
+	"level":0,
+	"nickName":"ertyuikjhgfd3",
+	"password":"ertyuijhvca';.,m",
+	"phone":"123456765890",
+	"recordHistory":[],
+	"role":1,
+	"sex":1
+},{
+	"account":0.0,
+	"avatarSrc":"data/image/default.jpeg",
+	"cancel":false,
+	"courseSubscription":[],
+	"description":"",
+	"email":"1234565432@qq.com",
+	"id":5198,
+	"learningTime":0,
+	"level":1,
+	"nickName":"anyone",
+	"password":"123456",
+	"phone":"12345678909",
 	"recordHistory":[],
 	"role":2,
 	"sex":1,
 	"vip":1
 }]
 ```
-
